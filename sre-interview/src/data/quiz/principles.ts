@@ -79,12 +79,12 @@ export const principles: QuizItem[] = [
     id: 'quiz-dependencies-hard-to-soft',
     questionId: 'slo-dependencies',
     prompt:
-      'Every request to your API needs an answer from three other services. Each one is 99.9% available, and they fail independently, usually in outages of several minutes. Which change could get your API to 99.95%?',
+      'Every request to your API calls three other services, and today it fails if any of them does not answer. Each one is 99.9% available, and they fail independently, usually in outages of several minutes. Slightly old or partial data is acceptable to your users. Which change could get your API to 99.95%?',
     options: [
       {
         text: 'Answer with cached or default data when one of the three services is down.',
         correct: true,
-        why: 'While all three are required, your ceiling is 0.999 × 0.999 × 0.999 ≈ 99.7%, however good your own code is. If your API can answer without them, their outages no longer become yours. This only works where slightly old or partial data is acceptable.',
+        why: 'While all three are required, your ceiling is 0.999 × 0.999 × 0.999 ≈ 99.7%, however good your own code is. If your API can answer without them, their outages no longer become yours. This only works because your users accept slightly old or partial data: a payment, for example, could not be answered from a cache.',
       },
       {
         text: 'Call the three services in parallel instead of waiting for them one by one.',
@@ -104,7 +104,7 @@ export const principles: QuizItem[] = [
     id: 'quiz-low-traffic-burn-rate',
     questionId: 'slo-low-traffic',
     prompt:
-      'A service with a 99.9% SLO gets about 50 requests per day. Its alert pages when the burn rate is above 14.4 over both the last hour and the last 5 minutes. Now every single failed request pages someone. Which change stops that and still catches a real outage quickly?',
+      'A service with a 99.9% SLO gets about 50 requests per day, so most 5-minute windows have none. Its alert pages when the burn rate is above 14.4 over both the last hour and the last 5 minutes. Now every single failed request pages someone. Which change stops that and still catches a real outage quickly?',
     options: [
       {
         text: 'Send test requests every few seconds, so one failure is a tiny share of them.',

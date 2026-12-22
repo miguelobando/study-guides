@@ -465,6 +465,8 @@ textarea {
 
 .rubric {
   border-left: 4px solid var(--ok);
+  /* Long PromQL queries and metric names must not widen the page on a phone. */
+  overflow-wrap: anywhere;
 }
 
 .rubric ul {

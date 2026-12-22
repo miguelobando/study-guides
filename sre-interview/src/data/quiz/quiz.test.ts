@@ -13,6 +13,14 @@ describe('quiz bank', () => {
     expect(duplicates(QUIZ_ITEMS.map((item) => item.questionId))).toEqual([]);
   });
 
+  it('does not give the answer away by its length', () => {
+    const longest = QUIZ_ITEMS.filter((item) => {
+      const correct = item.options.find((o) => o.correct)!;
+      return item.options.every((o) => o === correct || o.text.length < correct.text.length);
+    });
+    expect(longest.length / QUIZ_ITEMS.length).toBeLessThanOrEqual(0.4);
+  });
+
   it.each(QUIZ_ITEMS.map((item) => [item.id, item] as const))('%s is well-formed', (_id, item) => {
     expect(QUESTIONS_BY_ID.has(item.questionId), item.questionId).toBe(true);
     expect(item.prompt.trim()).not.toBe('');
