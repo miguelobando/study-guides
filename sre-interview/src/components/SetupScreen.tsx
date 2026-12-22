@@ -7,7 +7,10 @@ interface SetupScreenProps {
   questions: readonly Question[];
   initialConfig: SessionConfig;
   resumable: Session | null;
+  /** How many quiz questions match the levels and topics of a config. */
+  quizCount: (config: SessionConfig) => number;
   onStart: (config: SessionConfig) => void;
+  onStartQuiz: (config: SessionConfig) => void;
   onResume: () => void;
   onDiscard: () => void;
 }
@@ -32,7 +35,16 @@ function toggle<T>(list: readonly T[], item: T): T[] {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 }
 
-export function SetupScreen({ questions, initialConfig, resumable, onStart, onResume, onDiscard }: SetupScreenProps) {
+export function SetupScreen({
+  questions,
+  initialConfig,
+  resumable,
+  quizCount,
+  onStart,
+  onStartQuiz,
+  onResume,
+  onDiscard,
+}: SetupScreenProps) {
   const [config, setConfig] = useState<SessionConfig>(initialConfig);
   const nameId = useId();
   const countId = useId();
@@ -40,6 +52,8 @@ export function SetupScreen({ questions, initialConfig, resumable, onStart, onRe
 
   const pool = filterPool(questions, config);
   const plannedCount = config.count > 0 ? Math.min(config.count, pool.length) : pool.length;
+
+  const quizAvailable = quizCount(config);
 
   const countFor = (predicate: (q: Question) => boolean) => questions.filter(predicate).length;
   const update = (patch: Partial<SessionConfig>) => setConfig((c) => ({ ...c, ...patch }));
@@ -220,9 +234,14 @@ export function SetupScreen({ questions, initialConfig, resumable, onStart, onRe
               ? 'No questions match these filters. Select at least one level, topic and type.'
               : `${pool.length} questions match · this interview will have ${plannedCount}.`}
           </p>
-          <button type="submit" className="primary large" disabled={plannedCount === 0}>
-            {resumable ? 'Start a new interview' : 'Start interview'}
-          </button>
+          <div className="row">
+            <button type="button" className="ghost large" disabled={quizAvailable === 0} onClick={() => onStartQuiz(config)}>
+              Start quiz ({quizAvailable} available)
+            </button>
+            <button type="submit" className="primary large" disabled={plannedCount === 0}>
+              {resumable ? 'Start a new interview' : 'Start interview'}
+            </button>
+          </div>
         </div>
       </form>
     </main>

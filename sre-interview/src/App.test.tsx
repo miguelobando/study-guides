@@ -2,6 +2,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { QUESTIONS_BY_ID } from './data';
+import { QUIZ_ITEMS } from './data/quiz';
 
 async function startInterview(user: ReturnType<typeof userEvent.setup>, options: { count: string; strict?: boolean }) {
   render(<App />);
@@ -107,5 +109,87 @@ describe('App', () => {
     expect(screen.getByText(/interview in progress/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /resume/i }));
     expect(screen.getByText('Question 2 / 10')).toBeInTheDocument();
+  });
+});
+
+/** Answers the quiz question on screen, checks the explanation and returns its item. */
+async function answerQuiz(user: ReturnType<typeof userEvent.setup>, correct: boolean) {
+  const prompt = screen.getByRole('heading', { level: 2 });
+  expect(prompt).toHaveFocus();
+  const item = QUIZ_ITEMS.find((i) => i.prompt === prompt.textContent)!;
+  const question = QUESTIONS_BY_ID.get(item.questionId)!;
+  // The rubric and the sources would give the answer away.
+  expect(screen.queryByText(question.keyPoints[0]!)).not.toBeInTheDocument();
+  expect(screen.queryAllByRole('link')).toEqual([]);
+
+  const option = item.options.find((o) => Boolean(o.correct) === correct)!;
+  await user.click(screen.getByRole('button', { name: option.text }));
+
+  expect(screen.getByRole('heading', { name: correct ? 'Correct' : 'Not quite' })).toHaveFocus();
+  for (const o of item.options) expect(screen.getByText(o.why)).toBeInTheDocument();
+  const deeper = within(screen.getByRole('region', { name: 'Go deeper' }));
+  expect(deeper.getByText(question.prompt)).toBeInTheDocument();
+  expect(deeper.getByText(question.keyPoints[0]!)).toBeInTheDocument();
+  expect(deeper.getAllByRole('link')).toHaveLength(question.sources.length);
+  return item;
+}
+
+/** Plays a round over `principles` with a miss on the first question. */
+async function playQuizWithOneMiss(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: 'Clear' }));
+  await user.click(screen.getByLabelText(/SRE Principles/));
+  await user.click(screen.getByRole('button', { name: 'Start quiz (5 available)' }));
+  const missed = await answerQuiz(user, false);
+  await user.click(screen.getByRole('button', { name: /next question/i }));
+  for (let i = 0; i < 4; i++) {
+    await answerQuiz(user, true);
+    await user.click(screen.getByRole('button', { name: /next question/i }));
+  }
+  expect(screen.getByText('Question 1 / 5 · retry')).toBeInTheDocument();
+  expect((await answerQuiz(user, true)).id).toBe(missed.id);
+  await user.click(screen.getByRole('button', { name: 'See results' }));
+  return missed;
+}
+
+describe('quiz', () => {
+  it('blocks the quiz when no question matches the topics and levels', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    await user.click(screen.getByLabelText(/Behavioral & Leadership/));
+    expect(screen.getByRole('button', { name: 'Start quiz (0 available)' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /start interview/i })).toBeEnabled();
+  });
+
+  it('plays a round, repeats the miss and asks it first after a reload', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    const missed = await playQuizWithOneMiss(user);
+
+    const results = within(screen.getByRole('region', { name: 'Results' }));
+    expect(results.getByText('Points').previousSibling).toHaveTextContent('50');
+    expect(results.getByText('Best streak').previousSibling).toHaveTextContent('4');
+    expect(results.getByText('Right first time').previousSibling).toHaveTextContent('4/5');
+    expect(screen.getByText('4/5 right first time')).toBeInTheDocument();
+
+    unmount();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /start quiz/i }));
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(missed.prompt);
+  });
+
+  it('turns the missed questions into a written interview, warning when it replaces another', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    await user.click(screen.getByRole('button', { name: /start interview/i }));
+    unmount();
+    render(<App />);
+
+    const missed = await playQuizWithOneMiss(user);
+    expect(screen.getByText(/will replace your interview in progress/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Practice missed in writing' }));
+
+    expect(screen.getByText('Question 1 / 1')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(QUESTIONS_BY_ID.get(missed.questionId)!.prompt);
   });
 });
