@@ -9,6 +9,7 @@ a transcript you can hand to a reviewer (a mentor, a peer, or a language model) 
 | --- | --- | ---: | ---: | ---: |
 | [`react-interview/`](react-interview/) | React, JavaScript, TypeScript, frontend system design | 205 | 52 | 14 |
 | [`nodejs-interview/`](nodejs-interview/) | Node.js, JavaScript, TypeScript, APIs, databases, backend system design | 251 | 116 | 15 |
+| [`sre-interview/`](sre-interview/) | SLOs, incidents, observability, Kubernetes, cloud, delivery, security, AI operations | 142 | 37 | 14 |
 
 Everything runs locally in your browser. There is no backend, no account and no tracking.
 
