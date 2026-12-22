@@ -2,6 +2,7 @@ import type { Session, SessionConfig } from '../types';
 
 const SESSION_KEY = 'sre-interview:session:v1';
 const CONFIG_KEY = 'sre-interview:config:v1';
+const MISSED_KEY = 'sre-interview:quiz-missed:v1';
 
 // Storage can be unavailable (private mode, blocked site data) or full; the app must keep working.
 function read<T>(key: string): T | null {
@@ -57,4 +58,14 @@ export function loadConfig(): Partial<SessionConfig> | null {
 
 export function saveConfig(config: SessionConfig): void {
   write(CONFIG_KEY, config);
+}
+
+/** Ids of the quiz items whose latest first try was wrong. */
+export function loadMissed(): string[] {
+  const value = read<unknown>(MISSED_KEY);
+  return Array.isArray(value) && value.every((id) => typeof id === 'string') ? value : [];
+}
+
+export function saveMissed(missedIds: string[]): void {
+  write(MISSED_KEY, missedIds);
 }

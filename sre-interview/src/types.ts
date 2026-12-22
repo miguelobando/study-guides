@@ -42,6 +42,23 @@ export interface Question {
   sources: Source[];
 }
 
+export interface QuizOption {
+  text: string;
+  correct?: true;
+  /** Why this option is right or wrong. Shown after answering. */
+  why: string;
+}
+
+export interface QuizItem {
+  id: string;
+  /** Open question this item teaches. Category, level and sources come from it. */
+  questionId: string;
+  prompt: string;
+  code?: string;
+  codeLang?: Question['codeLang'];
+  options: QuizOption[];
+}
+
 export type Order = 'progressive' | 'random';
 export type FeedbackMode = 'each' | 'end';
 

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { QUESTIONS } from '../data';
 import { createSession, DEFAULT_CONFIG } from './session';
-import { clearSession, loadConfig, loadSession, saveConfig, saveSession } from './storage';
+import { clearSession, loadConfig, loadMissed, loadSession, saveConfig, saveMissed, saveSession } from './storage';
 
 describe('storage', () => {
   it('round-trips a session', () => {
@@ -22,6 +22,16 @@ describe('storage', () => {
   it('round-trips the last used config', () => {
     saveConfig({ ...DEFAULT_CONFIG, count: 10 });
     expect(loadConfig()).toMatchObject({ count: 10 });
+  });
+
+  it('round-trips the missed quiz items', () => {
+    saveMissed(['a', 'b']);
+    expect(loadMissed()).toEqual(['a', 'b']);
+  });
+
+  it.each(['{not json', '"a"', '{"a":1}', '["a",1]', 'null'])('treats %s as no missed quiz items', (raw) => {
+    localStorage.setItem('sre-interview:quiz-missed:v1', raw);
+    expect(loadMissed()).toEqual([]);
   });
 
   it('does not throw when storage is unavailable', () => {
