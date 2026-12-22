@@ -17,6 +17,7 @@ export const delivery: Question[] = [
     sources: [
       { label: 'Terraform — What is Terraform?', url: 'https://developer.hashicorp.com/terraform/intro' },
       { label: 'OpenTofu — Documentation', url: 'https://opentofu.org/docs/' },
+      S.tfDrift,
     ],
   },
   {
@@ -270,7 +271,7 @@ jobs:
     ],
     sources: [
       { label: 'Terraform — Import', url: 'https://developer.hashicorp.com/terraform/language/import' },
-      { label: 'Terraform — Manage resource drift', url: 'https://developer.hashicorp.com/terraform/tutorials/state/resource-drift' },
+      S.tfDrift,
     ],
   },
 ];

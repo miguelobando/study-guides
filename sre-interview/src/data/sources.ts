@@ -67,6 +67,7 @@ export const S = {
   // Delivery
   dora: { label: 'DORA — Software delivery performance metrics', url: 'https://dora.dev/guides/dora-metrics/' },
   tfState: { label: 'Terraform — State', url: 'https://developer.hashicorp.com/terraform/language/state' },
+  tfDrift: { label: 'Terraform — Manage resource drift', url: 'https://developer.hashicorp.com/terraform/tutorials/state/resource-drift' },
   argoCd: { label: 'Argo CD — Overview', url: 'https://argo-cd.readthedocs.io/en/stable/' },
   openGitops: { label: 'OpenGitOps — Principles', url: 'https://opengitops.dev/' },
   parallelChange: { label: 'Martin Fowler — Parallel Change (expand and contract)', url: 'https://martinfowler.com/bliki/ParallelChange.html' },

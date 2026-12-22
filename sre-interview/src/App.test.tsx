@@ -152,6 +152,33 @@ async function playQuizWithOneMiss(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('quiz', () => {
+  // In the data, the correct option always comes first.
+  it('shuffles the options', async () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /start quiz/i }));
+
+    const prompt = screen.getByRole('heading', { level: 2 }).textContent;
+    const texts = QUIZ_ITEMS.find((i) => i.prompt === prompt)!.options.map((o) => o.text);
+    const shown = screen.getAllByRole('button').map((b) => b.textContent!).filter((t) => texts.includes(t));
+    expect(shown).toHaveLength(4);
+    expect(shown[0]).not.toBe(texts[0]);
+    random.mockRestore();
+  });
+
+  it('keeps the chosen topics on "Play again" when storage is blocked', async () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    await playQuizWithOneMiss(user);
+    await user.click(screen.getByRole('button', { name: /play again/i }));
+    expect(screen.getByText('Question 1 / 5')).toBeInTheDocument();
+    setItem.mockRestore();
+  });
+
   it('blocks the quiz when no question matches the topics and levels', async () => {
     const user = userEvent.setup();
     render(<App />);

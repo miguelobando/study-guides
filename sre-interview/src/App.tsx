@@ -31,6 +31,7 @@ export default function App() {
   const [active, setActive] = useState(false);
   // Not stored: a round is short, so a reload just starts another one.
   const [round, setRound] = useState<QuizRound | null>(null);
+  const [quizConfig, setQuizConfig] = useState(initialConfig);
 
   useEffect(() => {
     if (session) saveSession(session);
@@ -69,6 +70,7 @@ export default function App() {
 
   function startQuiz(config: SessionConfig) {
     saveConfig(config);
+    setQuizConfig(config);
     setRound(createRound(quizPool(config), loadMissed()));
   }
 
@@ -91,7 +93,7 @@ export default function App() {
           round={round}
           questionFor={questionForQuizItem}
           interviewInProgress={session !== null}
-          onPlayAgain={() => startQuiz(initialConfig())}
+          onPlayAgain={() => startQuiz(quizConfig)}
           onPracticeMissed={practiceInWriting}
           onBack={() => setRound(null)}
         />

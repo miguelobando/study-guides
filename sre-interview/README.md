@@ -40,8 +40,35 @@ Presets: *SRE core*, *Troubleshooting*, *Platform*, *Coding*, *AI* and *Senior l
 Version-specific facts (Kubernetes, Prometheus, Terraform, TLS certificate lifetimes, DORA metrics)
 were checked in December 2026. These age fastest, so check the linked source if something looks wrong.
 
+## Quiz
+
+*Start quiz* plays a round of up to 10 multiple-choice questions on the topics and levels you select. It is
+for learning, while the interview is for testing yourself. After each answer you see why every option is right
+or wrong, and the open question, rubric and sources behind it.
+
+- A question you miss comes back at the end of the round, and goes first in your next round.
+- 10 points for each right answer on the first try, plus 5 from the third in a row.
+- *Practice missed in writing* turns the ones you missed into a written interview.
+
+There are 60 questions, 5 for each topic except *SRE System Design* and *Behavioral & Leadership*, which have no
+single right answer. Recognising the right option is easier than explaining it: the quiz prepares you for the
+written interview, but does not replace it.
+
 ## Adding questions
+
+### Interview
 
 One file per topic in `src/data/`, following the `Question` type in `src/types.ts`. Sources used more
 than once live in `src/data/sources.ts`. For "What does this output?" questions, run the snippet and
 put the exact output in the first key point.
+
+### Quiz
+
+One file per topic in `src/data/quiz/`, following the `QuizItem` type. The tests check the format: 5 questions per
+topic, four options with one correct, and a `why` for each option. Beyond that:
+
+- Link each one to a different open question with `questionId`. Topic, level and sources come from it. If the
+  answer needs another source, add it to the open question.
+- Teach one idea, with a situation rather than a definition.
+- Wrong options are mistakes that people really make, and their `why` explains the mistake.
+- Keep the options of similar length, and do not refer to their position: the order is random.

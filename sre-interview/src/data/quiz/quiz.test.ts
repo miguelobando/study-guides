@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { QUIZ_ITEMS } from '.';
 import { QUESTIONS_BY_ID } from '..';
+import { CATEGORIES } from '../meta';
+
+// These topics have no single right answer, so the quiz leaves them out.
+const QUIZ_CATEGORIES = CATEGORIES.filter((c) => c !== 'system-design' && c !== 'behavioral');
+const linked = QUIZ_ITEMS.map((item) => QUESTIONS_BY_ID.get(item.questionId)!);
 
 const duplicates = (values: string[]) => values.filter((v, i) => values.indexOf(v) !== i);
 
@@ -11,6 +16,16 @@ describe('quiz bank', () => {
 
   it('links each item to a different open question, so no rubric gives away another item', () => {
     expect(duplicates(QUIZ_ITEMS.map((item) => item.questionId))).toEqual([]);
+  });
+
+  it('has 5 items per topic', () => {
+    const counts = QUIZ_CATEGORIES.map((c) => [c, linked.filter((q) => q.category === c).length]);
+    expect(counts).toEqual(QUIZ_CATEGORIES.map((c) => [c, 5]));
+    expect(QUIZ_ITEMS).toHaveLength(QUIZ_CATEGORIES.length * 5);
+  });
+
+  it('has enough junior items for two different rounds', () => {
+    expect(linked.filter((q) => q.level === 'junior').length).toBeGreaterThanOrEqual(20);
   });
 
   it('does not give the answer away by its length', () => {
